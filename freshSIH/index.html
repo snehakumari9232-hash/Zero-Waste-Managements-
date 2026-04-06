@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoFoodWaste - Share Food, Save Lives</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Login / Signup Styles */
+        .auth-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #f0f8ff;
+        }
+
+        .auth-container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 350px;
+        }
+
+        .auth-container h1 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .auth-container .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .auth-container input,
+        .auth-container select,
+        .auth-container textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .auth-container .btn-primary {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: #27ae60;
+            color: #fff;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .auth-container .auth-toggle {
+            color: #2980b9;
+            cursor: pointer;
+        }
+
+        
+    </style>
+</head>
+
+<body>
+
+    <!-- Login / Signup Screen -->
+    <div id="authScreen" class="screen auth-screen">
+        <div class="auth-container">
+            <h1><i class="fas fa-leaf"></i> NoFoodWaste</h1>
+            <p>Share Food, Save Lives</p>
+
+            <!-- Login Form -->
+            <div id="loginForm">
+                <h2>Login</h2>
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password">
+                </div>
+                <button class="btn-primary" onclick="loginUser()">Login</button>
+                <p>Don't have an account? <span class="auth-toggle" onclick="showSignup()">Sign Up</span></p>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signupForm" style="display: none;">
+                <h2>Sign Up</h2>
+                <div class="form-group">
+                    <label for="signupName">Full Name</label>
+                    <input type="text" id="signupName" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" placeholder="Enter your password">
+                </div>
+                <button class="btn-primary" onclick="signupUser()">Sign Up</button>
+                <p>Already have an account? <span class="auth-toggle" onclick="showLogin()">Login</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container" style="display: none;">
+        <div class="app-container">
+            <!-- Header -->
+            <header class="app-header">
+                  <h1><i class="fas fa-leaf"></i> NoFoodWaste</h1>
+                  <p>Share Food, Save Lives</p>
+                  <div class="user-avatar" onclick="showScreen('profileScreen')">
+                        <i class="fas fa-user"></i>
+                  </div>
+            </header>
+
+            <!-- Navigation -->
+            <nav class="app-nav">
+                  <button class="nav-btn active" data-screen="homeScreen"><i class="fas fa-home"></i> Home</button>
+                  <button class="nav-btn" data-screen="donateScreen"><i class="fas fa-utensils"></i> Donate</button>
+                  <button class="nav-btn" data-screen="requestScreen"><i class="fas fa-hands-helping"></i>
+                        Request</button>
+                  <button class="nav-btn" data-screen="teamScreen"><i class="fas fa-users"></i> Team</button>
+                  <button class="nav-btn" data-screen="historyScreen"><i class="fas fa-history"></i> History</button>
+            </nav>
+
+            <!-- Notification Area -->
+            <div class="notification" id="notification">
+                  <span id="notificationText"></span>
+                  <button onclick="hideNotification()"><i class="fas fa-times"></i></button>
+            </div>
+
+            <!-- Home Screen -->
+            <section id="homeScreen" class="screen active">
+                  <div class="stats-container">
+                        <div class="stat-card">
+                              <h3>Food Saved</h3>
+                              <p class="stat-number">1,245</p>
+                              <p class="stat-unit">plates</p>
+                        </div>
+                        <div class="stat-card">
+                              <h3>Active Donors</h3>
+                              <p class="stat-number">58</p>
+                              <p class="stat-unit">people</p>
+                        </div>
+                        <div class="stat-card">
+                              <h3>Communities</h3>
+                              <p class="stat-number">12</p>
+                              <p class="stat-unit">served</p>
+                        </div>
+                  </div>
+
+                  <div class="featured-donations">
+                        <h2>Available Food Nearby</h2>
+                        <div id="featuredFoodList" class="food-list">
+                              <!-- Food items will be populated by JavaScript -->
+                        </div>
+                  </div>
+
+                  <div class="quick-actions">
+                        <button class="action-btn primary" onclick="showScreen('donateScreen')">
+                              <i class="fas fa-plus-circle"></i> Add Food Donation
+                        </button>
+                        <button class="action-btn secondary" onclick="showScreen('requestScreen')">
+                              <i class="fas fa-search"></i> Find Food
+                        </button>
+                  </div>
+            </section>
+
+            <!-- Donate Food Screen -->
+            <!-- Donate Food Screen -->
+<section id="donateScreen" class="screen">
+    <h2><i class="fas fa-utensils"></i> Donate Food</h2>
+
+    <form id="donateForm" class="donation-form">
+        <div class="form-group">
+            <label for="foodType">Food Type *</label>
+            <input type="text" id="foodType" placeholder="e.g., Rice, Curry, Bread" required>
+        </div>
+
+        <div class="form-group">
+            <label for="foodImage">Food Image (URL)</label>
+            <input type="url" id="foodImage" placeholder="https://example.com/image.jpg">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="quantity">Quantity *</label>
+                <input type="number" id="quantity" min="1" placeholder="Servings" required>
+            </div>
+
+            <div class="form-group">
+                <label for="measurement">Measurement</label>
+                <select id="measurement">
+                    <option value="plates">Plates</option>
+                    <option value="packets">Packets</option>
+                    <option value="kg">Kilograms</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- ✅ New Field Added -->
+        <div class="form-group">
+            <label for="donorSource">Donation Source *</label>
+            <select id="donorSource" required>
+                <option value="">-- Select Source --</option>
+                <option value="hotel">Hotel</option>
+                <option value="restaurant">Restaurant</option>
+                <option value="hostel">Hostel</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description"
+                placeholder="Describe the food items and any special instructions"></textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="expiryDate">Expiry Date *</label>
+                <input type="date" id="expiryDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="expiryTime">Expiry Time *</label>
+                <input type="time" id="expiryTime" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="location">Pickup Location *</label>
+            <input type="text" id="location" placeholder="Enter address for pickup" required>
+        </div>
+
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="isVeg" checked>
+            <label for="isVeg">Vegetarian Food</label>
+        </div>
+
+        <div class="form-group checkbox-group">
+            <input type="checkbox" id="isPacked" required>
+            <label for="isPacked">I confirm the food is properly packed</label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Submit Donation</button>
+            <button type="button" class="btn-secondary" onclick="showScreen('homeScreen')">Cancel</button>
+        </div>
+    </form>
+</section>
+
+
+            <!-- Request Food Screen -->
+            <section id="requestScreen" class="screen">
+                  <h2><i class="fas fa-hands-helping"></i> Request Food</h2>
+
+                  <div class="filters">
+                        <div class="filter-group">
+                              <label>Filter by:</label>
+                              <select id="foodFilter">
+                                    <option value="all">All Food</option>
+                                    <option value="veg">Vegetarian Only</option>
+                                    <option value="nonveg">Non-Vegetarian</option>
+                              </select>
+                        </div>
+
+                        <div class="filter-group">
+                              <label>Sort by:</label>
+                              <select id="sortFilter">
+                                    <option value="newest">Newest First</option>
+                                    <option value="expiry">Expiring Soon</option>
+                                    <option value="distance">Distance</option>
+                              </select>
+                        </div>
+                  </div>
+
+                  <div id="availableFoodList" class="food-list">
+                        <!-- Available food items will be populated by JavaScript -->
+                  </div>
+            </section>
+
+            <!-- Team Screen -->
+            <section id="teamScreen" class="screen">
+                  <h2><i class="fas fa-users"></i> Our Team</h2>
+
+                  <div class="team-container">
+                        <div class="team-member">
+                              <div class="member-avatar">
+                                    <i class="fas fa-user"></i>
+                              </div>
+                              <h3>Ayush Prajapati</h3>
+                              <p class="role">Project Lead & Developer</p>
+                              <p class="member-bio">Passionate about reducing food waste and helping communities.
+                                    Manages the technical development of NoFoodWaste.</p>
+                              <div class="member-contact">
+                                    <span><i class="fas fa-phone"></i> +91 9876543210</span>
+                                    <span><i class="fas fa-envelope"></i> ayush@nofoodwaste.com</span>
+                              </div>
+                        </div>
+
+                        <div class="team-member">
+                              <div class="member-avatar">
+                                    <i class="fas fa-user"></i>
+                              </div>
+                              <h3>Sneha Kumari</h3>
+                              <p class="role">Donor Relations Manager</p>
+                              <p class="member-bio">Connects with food donors and ensures smooth donation processes.</p>
+                              <div class="member-contact">
+                                    <span><i class="fas fa-phone"></i> +91 78580 06194</span>
+                                    <span><i class="fas fa-envelope"></i>snehakumari9232@gmail.com</span>
+                              </div>
+                        </div>
+
+                         <div class="team-member">
+                              <div class="member-avatar">
+                                    <i class="fas fa-user"></i>
+                              </div>
+                              <h3>Ankush Kumar</h3>
+                              <p class="role">Technical Developer</p>
+                              <p class="member-bio">Develops and maintains the NoFoodWaste platform and mobile
+                                    application.</p>
+                              <div class="member-contact">
+                                    <span><i class="fas fa-phone"></i> +91 9905843618</span>
+                                    <span><i class="fas fa-envelope"></i>ankushkr.hjp11@gmail.com</span>
+                              </div>
+                        </div>
+
+                        <div class="team-member">
+                              <div class="member-avatar">
+                                    <i class="fas fa-user"></i>
+                              </div>
+                              <h3>Suryanshu Raj</h3>
+                              <p class="role">Logistics Coordinator</p>
+                              <p class="member-bio">Manages food pickup and delivery logistics to ensure timely
+                                    distribution.</p>
+                              <div class="member-contact">
+                                    <span><i class="fas fa-phone"></i> +91 93342 18701</span>
+                                    <span><i class="fas fa-envelope"></i> suryanshuraj1508@gmail.com</span>
+                              </div>
+                        </div>
+
+                        <div class="team-member">
+                              <div class="member-avatar">
+                                    <i class="fas fa-user"></i>
+                              </div>
+                              <h3>Archita Singh</h3>
+                              <p class="role">Community Outreach</p>
+                              <p class="member-bio">Works with local communities to identify needs and distribute food
+                                    effectively.</p>
+                              <div class="member-contact">
+                                    <span><i class="fas fa-phone"></i> +91 92299 78211</span>
+                                    <span><i class="fas fa-envelope"></i> 15architasingh@gmail.com</span>
+                              </div>
+                        </div>
+
+                       
+
+                        <div class="team-member">
+                              <div class="member-avatar">
+                                    <i class="fas fa-user"></i>
+                              </div>
+                              <h3>muskan Sahu</h3>
+                              <p class="role">Volunteer Coordinator</p>
+                              <p class="member-bio">Manages volunteers and coordinates their activities for maximum
+                                    impact.</p>
+                              <div class="member-contact">
+                                    <span><i class="fas fa-phone"></i> +91 88270 05102</span>
+                                    <span><i class="fas fa-envelope"></i> Sahumuskan0594@gmail.com</span>
+                              </div>
+                        </div>
+                  </div>
+            </section>
+
+            <!-- Food Details Screen -->
+            <section id="detailsScreen" class="screen">
+                  <div class="details-header">
+                        <button class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i></button>
+                        <h2>Food Details</h2>
+                  </div>
+
+                  <div class="food-details-card">
+                        <div class="food-image-container">
+                              <img id="detailFoodImage" src="" alt="Food image"
+                                    onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=900&q=80'">
+                        </div>
+                        <div class="food-type-badge" id="detailFoodType">Veg</div>
+                        <h3 id="detailFoodTitle"></h3>
+                        <p class="quantity-detail" id="detailQuantity"></p>
+
+                        <div class="detail-item">
+                              <i class="fas fa-align-left"></i>
+                              <div>
+                                    <span class="label">Description</span>
+                                    <p id="detailDescription"></p>
+                              </div>
+                        </div>
+
+                        <div class="detail-item">
+                              <i class="fas fa-clock"></i>
+                              <div>
+                                    <span class="label">Expires</span>
+                                    <p id="detailExpiry"></p>
+                              </div>
+                        </div>
+
+                        <div class="detail-item">
+                              <i class="fas fa-map-marker-alt"></i>
+                              <div>
+                                    <span class="label">Pickup Location</span>
+                                    <p id="detailLocation"></p>
+                              </div>
+                        </div>
+
+                        <div class="detail-item">
+                              <i class="fas fa-user"></i>
+                              <div>
+                                    <span class="label">Donor</span>
+                                    <p id="detailDonor"></p>
+                              </div>
+                        </div>
+
+                        <div class="action-buttons">
+                              <button class="btn-primary" onclick="requestFood()">Request This Food</button>
+                              <button class="btn-secondary" onclick="shareFood()">
+                                    <i class="fas fa-share-alt"></i> Share
+                              </button>
+                        </div>
+                  </div>
+            </section>
+
+            <!-- Request Confirmation Screen -->
+            <section id="confirmScreen" class="screen">
+                  <div class="confirmation-content">
+                        <div class="confirmation-icon">
+                              <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h2>Request Submitted!</h2>
+                        <p>Your food request has been successfully submitted.</p>
+                        <p>The donor will contact you shortly for pickup details.</p>
+
+                        <div class="confirmation-details">
+                              <p><strong>Food:</strong> <span id="confirmFood"></span></p>
+                              <p><strong>Quantity:</strong> <span id="confirmQuantity"></span></p>
+                              <p><strong>Pickup:</strong> <span id="confirmLocation"></span></p>
+                        </div>
+
+                        <div class="action-buttons">
+                              <button class="btn-primary" onclick="showScreen('homeScreen')">Done</button>
+                              <button class="btn-secondary" onclick="showScreen('requestScreen')">Request More</button>
+                        </div>
+                  </div>
+            </section>
+
+            <!-- History Screen -->
+            <section id="historyScreen" class="screen">
+                  <h2><i class="fas fa-history"></i> My Activity</h2>
+
+                  <div class="history-tabs">
+                        <button class="tab-btn active" data-tab="donations">My Donations</button>
+                        <button class="tab-btn" data-tab="requests">My Requests</button>
+                  </div>
+
+                  <div class="tab-content active" id="donationsTab">
+                        <div id="donationHistory" class="history-list">
+                              <!-- Donation history will be populated by JavaScript -->
+                        </div>
+                  </div>
+
+                  <div class="tab-content" id="requestsTab">
+                        <div id="requestHistory" class="history-list">
+                              <!-- Request history will be populated by JavaScript -->
+                        </div>
+                  </div>
+            </section>
+
+            <!-- Profile Screen -->
+            <section id="profileScreen" class="screen">
+                  <div class="details-header">
+                        <button class="back-btn" onclick="showScreen('homeScreen')"><i
+                                    class="fas fa-arrow-left"></i></button>
+                        <h2>My Profile</h2>
+                  </div>
+
+                  <!-- Profile View -->
+                  <div id="profileView">
+                        <div class="profile-card">
+                              <div class="profile-avatar">
+                                    <i class="fas fa-user"></i>
+                              </div>
+                              <h3 id="profileNameDisplay">Sneha Kumari</h3>
+                              <p class="profile-email" id="profileEmailDisplay">snehakumari9232@gmail.com</p>
+
+                              <div class="profile-stats">
+                                    <div class="profile-stat">
+                                          <span class="stat-number" id="donationsCount">12</span>
+                                          <span class="stat-label">Donations</span>
+                                    </div>
+                                    <div class="profile-stat">
+                                          <span class="stat-number" id="requestsCount">8</span>
+                                          <span class="stat-label">Requests</span>
+                                    </div>
+                                    <div class="profile-stat">
+                                          <span class="stat-number" id="ratingValue">4.8</span>
+                                          <span class="stat-label">Rating</span>
+                                    </div>
+                              </div>
+
+                              <div class="profile-actions">
+                                    <button class="profile-btn" onclick="showEditProfile()">
+                                          <i class="fas fa-edit"></i> Edit Profile
+                                    </button>
+                                    <button class="profile-btn" onclick="showSettings()">
+                                          <i class="fas fa-cog"></i> Settings
+                                    </button>
+                                    <button class="profile-btn" onclick="showHelp()">
+                                          <i class="fas fa-question-circle"></i> Help & Support
+                                    </button>
+                                    <button class="profile-btn logout" onclick="logout()">
+                                          <i class="fas fa-sign-out-alt"></i> Logout
+                                    </button>
+                              </div>
+                        </div>
+                  </div>
+
+                  <!-- Edit Profile View -->
+                  <div id="profileEdit" style="display: none;">
+                        <div class="profile-form">
+                              <h3>Edit Profile</h3>
+                              <div class="form-group">
+                                    <label for="profileName">Full Name</label>
+                                    <input type="text" id="profileName" placeholder="Enter your name">
+                              </div>
+                              <div class="form-group">
+                                    <label for="profileEmail">Email Address</label>
+                                    <input type="email" id="profileEmail" placeholder="Enter your email">
+                              </div>
+                              <div class="form-group">
+                                    <label for="profilePhone">Phone Number</label>
+                                    <input type="tel" id="profilePhone" placeholder="Enter your phone number">
+                              </div>
+                              <div class="form-group">
+                                    <label for="profileAddress">Address</label>
+                                    <textarea id="profileAddress" placeholder="Enter your address"></textarea>
+                              </div>
+                              <div class="form-actions">
+                                    <button class="btn-primary" onclick="saveProfile()">Save Changes</button>
+                                    <button class="btn-secondary" onclick="cancelEditProfile()">Cancel</button>
+                              </div>
+                        </div>
+                  </div>
+
+                  <!-- Settings View -->
+                  <div id="settingsView" style="display: none;">
+                        <div class="settings-form">
+                              <h3>Settings</h3>
+                              <div class="form-group checkbox-group">
+                                    <input type="checkbox" id="profileNotifications">
+                                    <label for="profileNotifications">Enable Notifications</label>
+                              </div>
+                              <div class="form-group checkbox-group">
+                                    <input type="checkbox" id="profileDarkMode">
+                                    <label for="profileDarkMode">Dark Mode</label>
+                              </div>
+                              <div class="form-group">
+                                    <label for="profileLanguage">Language</label>
+                                    <select id="profileLanguage">
+                                          <option value="english">English</option>
+                                          <option value="hindi">Hindi</option>
+                                          <option value="spanish">Spanish</option>
+                                          <option value="french">French</option>
+                                    </select>
+                              </div>
+                              <div class="form-actions">
+                                    <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+                                    <button class="btn-secondary" onclick="cancelSettings()">Cancel</button>
+                              </div>
+                        </div>
+                  </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="app-footer">
+                  <p>&copy; 2025 NoFoodWaste | Made with <i class="fas fa-heart"></i> by our 6-member team</p>
+            </footer>
+      </div>
+        
+       
+    </div>
+
+    <!-- Volunteer Management Screen -->
+<section id="volunteerScreen" class="screen">
+    <h2><i class="fas fa-user-friends"></i> Volunteer Management</h2>
+
+    <div class="volunteer-form">
+        <h3>Add Volunteer</h3>
+        <div class="form-group">
+            <label for="volunteerName">Name</label>
+            <input type="text" id="volunteerName" placeholder="Enter volunteer name">
+        </div>
+        <div class="form-group">
+            <label for="volunteerTask">Task</label>
+            <input type="text" id="volunteerTask" placeholder="Enter assigned task">
+        </div>
+        <button class="btn-primary" onclick="addVolunteer()">Add Volunteer</button>
+    </div>
+
+    <div class="volunteer-list-container">
+        <h3>Volunteers List</h3>
+        <table id="volunteerTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Task</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Volunteers will appear here -->
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+    <script>
+        // Show Signup / Login forms
+        function showSignup() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+        }
+
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('signupForm').style.display = 'none';
+        }
+
+        // Simulated Login Function
+        function loginUser() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (email && password) {
+                // Replace with real authentication logic
+                document.getElementById('authScreen').style.display = 'none';
+                document.querySelector('.app-container').style.display = 'block';
+                // Optionally update profile info dynamically
+                document.getElementById('profileEmailDisplay').innerText = email;
+                alert('Login Successful!');
+            } else {
+                alert('Please enter email and password.');
+            }
+        }
+
+        // Simulated Signup Function
+        function signupUser() {
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+
+            if (name && email && password) {
+                document.getElementById('authScreen').style.display = 'none';
+                document.querySelector('.app-container').style.display = 'block';
+                document.getElementById('profileNameDisplay').innerText = name;
+                document.getElementById('profileEmailDisplay').innerText = email;
+                alert('Signup Successful!');
+            } else {
+                alert('Please fill all fields.');
+            }
+        }
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>
